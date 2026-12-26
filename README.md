@@ -76,7 +76,7 @@ Rebuild/redeploy AuthService before enabling real login. Admins receive the new 
 
 Users with an older session should sign out and back in once after the AuthService update so their JWT reflects the new app list.
 
-Roamline requires the exact same `JWT_SECRET` as AuthService. It sends `app: "roamline"` during login and current-session checks, so removing a user's permission revokes their access.
+Roamline checks logins with `JWT_PUBLIC_KEY`, the public key AuthService prints at startup. `JWT_SECRET` is only needed while old HS256 logins should still work. It sends `app: "roamline"` during login and current-session checks, so removing a user's permission revokes their access.
 
 ## Publish the image
 
@@ -101,7 +101,7 @@ If the repository owner/name differs, update the `image:` value in both compose 
 2. Put `docker-compose.truenas.yml` and an `.env` file in the TrueNAS app directory. At minimum:
 
    ```dotenv
-   JWT_SECRET=the-exact-secret-used-by-authservice
+   JWT_PUBLIC_KEY=the-public-key-printed-by-authservice
    AUTH_SERVICE_URL=http://10.13.37.11:3100
    ROAMLINE_PORT=5026
    ROAMLINE_DATA_PATH=/mnt/SSD/Apps/Roamline

@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+const { createTokenVerifier } = require('./auth-tokens');
 
 const APP_NAME = 'roamline';
 const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -22,7 +22,8 @@ function getToken(req) {
 
 function buildAuth() {
   const disabled = process.env.AUTH_DISABLED === 'true';
-  const secret = process.env.JWT_SECRET || '';
+  const tokenVerifier = createTokenVerifier();
+  if (!disabled) tokenVerifier.logStatus();
   const authServiceUrl = (process.env.AUTH_SERVICE_URL || 'http://auth-service:3100').replace(/\/$/, '');
   const sessionCache = new Map();
 
@@ -73,9 +74,10 @@ function buildAuth() {
       return next();
     }
     const token = getToken(req);
-    if (!secret || !token) return res.status(401).json({ error: 'Not authenticated' });
+    if (!token) return res.status(401).json({ error: 'Not authenticated' });
     try {
-      const payload = jwt.verify(token, secret);
+      const payload = tokenVerifier.verify(token);
+      if (!payload) return res.status(401).json({ error: 'Invalid or expired session' });
       if (!payload.is_admin && !payload.apps?.includes(APP_NAME)) {
         return res.status(403).json({ error: 'No Roamline access' });
       }

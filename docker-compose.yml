@@ -12,7 +12,9 @@ services:
       - wud.watch=true
     environment:
       NODE_ENV: production
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to the shared AuthService secret}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?Set JWT_PUBLIC_KEY to the public key printed by the Auth Manager}
+      # Only while old HS256 tokens should still work. Remove afterwards.
+      JWT_SECRET: ${JWT_SECRET:-}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://10.13.37.11:3100}
       AUTH_DISABLED: ${AUTH_DISABLED:-false}
       SECURE_COOKIES: ${SECURE_COOKIES:-false}
